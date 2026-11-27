@@ -1,0 +1,17 @@
+{
+  "name": "scan2pdf-nid",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "prepare-www": "node scripts/prepare.mjs" },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/browser": "^6.0.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.0",
+    "@capacitor/share": "^6.0.0",
+    "@fontsource/baloo-da-2": "^5.0.0",
+    "@techstark/opencv-js": "5.0.0-release.1",
+    "jspdf": "^2.5.1"
+  }
+}

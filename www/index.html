@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Scan2PDF</title>
+<style>
+@font-face{font-family:B;font-weight:600;src:url(fonts/baloo-da-2-bengali-600-normal.woff2) format("woff2"),url(fonts/baloo-da-2-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:B;font-weight:800;src:url(fonts/baloo-da-2-bengali-800-normal.woff2) format("woff2"),url(fonts/baloo-da-2-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:B;font-weight:600;unicode-range:U+0000-00FF;src:url(fonts/baloo-da-2-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:B;font-weight:800;unicode-range:U+0000-00FF;src:url(fonts/baloo-da-2-latin-800-normal.woff2) format("woff2")}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:B,"Noto Sans Bengali",sans-serif;font-weight:600;color:#111;overflow:hidden;
+background:linear-gradient(#7fa3d6 0,#c3d0ea 18%,#f2d3cf 45%,#f4b9a6 70%,#f3cfc6 100%)}
+#app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 10px);position:relative;z-index:1}
+.hills{position:fixed;left:0;right:0;bottom:0;height:22%;z-index:0}
+.logo{font-weight:800;font-size:54px;line-height:1;letter-spacing:-1px;margin-top:22px;
+-webkit-text-stroke:5px #fff;paint-order:stroke fill}
+.logo .s{color:#9b1b34}.logo .t{color:#14214d;font-size:46px;margin:0 -6px;position:relative;top:10px}.logo .p{color:#2fa84f}
+.slot{width:100%;max-width:420px;position:relative;margin-top:14px}
+.slot h2{position:absolute;left:50%;top:0;transform:translate(-50%,-100%);background:#139a45;color:#fff;font-size:17px;
+font-weight:800;padding:2px 22px 0;border-radius:12px 12px 0 0;white-space:nowrap;line-height:1.5}
+.box{width:100%;aspect-ratio:3.5/2.25;background:#fff;border:1.5px solid #7a5a4e;border-radius:24px;display:block;
+overflow:hidden;padding:0;cursor:pointer;position:relative}
+.box svg,.box img{width:100%;height:100%;display:block;object-fit:cover}
+.box .ok{position:absolute;right:10px;top:10px;background:#139a45;color:#fff;border-radius:20px;padding:0 12px;font-size:14px;line-height:1.7}
+.act{width:100%;max-width:400px;height:58px;background:#fff;border:1.5px solid #7a5a4e;border-radius:8px;display:flex;
+align-items:center;justify-content:center;gap:14px;font:800 44px/1 B,sans-serif;position:relative;margin-top:12px}
+.act i{position:absolute;left:14px;width:42px;height:42px;border-radius:50%;
+background:conic-gradient(#d9532b 0 33%,#1b72a8 0 66%,#8ab33a 0);display:grid;place-items:center}
+.act i:after{content:"";width:16px;height:16px;border-radius:50%;background:#e9eef2;border:3px solid #fff}
+.act:disabled{opacity:.45}.jp{color:#139a45}.pd{color:#e32128}
+.fb{display:flex;align-items:center;gap:8px;background:none;border:0;font:800 26px/1 B,sans-serif;color:#e32128;margin-top:6px}
+#sc,#busy{position:fixed;inset:0;z-index:9;display:none;background:#000}
+#sc video{width:100%;height:100%;object-fit:cover}
+#fr{position:absolute;left:50%;top:44%;width:90vw;aspect-ratio:3.5/2.25;transform:translate(-50%,-50%);
+border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+#hint{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 18px);text-align:center;color:#fff;font-size:18px}
+#bar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 26px);display:flex;align-items:center;justify-content:space-around}
+#bar button{background:none;border:0;color:#fff;font:600 17px B,sans-serif;width:90px}
+#shot{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#e32128!important}
+#busy{background:rgba(0,0,0,.6);place-items:center;color:#fff;font-size:22px;text-align:center}
+</style></head><body>
+<svg class="hills" viewBox="0 0 400 120" preserveAspectRatio="none"><path d="M0 120V70l25-45 25 40 15-12 40 47zM250 120l45-60 25 28 20-18 60 50z" fill="#9aa84f"/><rect y="98" width="400" height="22" fill="#cfd36a"/></svg>
+<div id="app">
+ <div class="logo"><span class="s">SCAN</span><span class="t">2</span><span class="p">PDF</span></div>
+ <div class="slot"><h2>প্রথম অংশ স্ক্যান করুন</h2><button class="box" id="b0"></button></div>
+ <div class="slot"><h2>দ্বিতীয় অংশ স্ক্যান করুন</h2><button class="box" id="b1"></button></div>
+ <div style="width:100%;display:flex;flex-direction:column;align-items:center">
+  <button class="act jp" id="jpg" disabled><i></i>JPEG</button>
+  <button class="act pd" id="pdf" disabled><i></i>PDF</button>
+ </div>
+ <button class="fb" id="fb"><svg width="40" height="40" viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="8" fill="#d9d4cf" stroke="#7a5a4e"/><text x="26" y="36" text-anchor="middle" font-family="Arial,sans-serif" font-weight="700" font-size="34" fill="#3b5998">f</text></svg>আমাদের সম্পর্কে</button>
+</div>
+<div id="sc"><video id="v" playsinline muted></video><div id="fr"></div>
+ <div id="hint">কার্ডটি ফ্রেমের ভেতরে রাখুন</div>
+ <div id="bar"><button id="cx">বাতিল</button><button id="shot"></button><button id="gal">গ্যালারি</button></div>
+ <input type="file" id="file" accept="image/*" hidden></div>
+<div id="busy"><div>প্রসেস হচ্ছে…<br><small id="bm"></small></div></div>
+<script src="lib/jspdf.umd.min.js"></script><script src="pipeline.js"></script>
+<script>
+var $=function(i){return document.getElementById(i)},cards=[null,null],cur=0,stream=null,cvP=null;
+var PL=function(n){return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins[n]};
+var ICON='<svg viewBox="0 0 420 270"><rect width="420" height="270" fill="#fff"/><circle cx="105" cy="95" r="36" fill="#139a45"/><path d="M62 215c0-45 20-75 43-75s43 30 43 75z" fill="#139a45"/><g fill="#111"><rect x="190" y="60" width="190" height="10"/><rect x="215" y="100" width="165" height="10"/><rect x="215" y="140" width="165" height="10"/><rect x="190" y="180" width="190" height="10"/><rect x="190" y="220" width="190" height="10"/></g><rect x="150" y="90" width="68" height="56" rx="8" fill="#ed2024"/><circle cx="184" cy="119" r="15" fill="none" stroke="#fff" stroke-width="7"/></svg>';
+function loadCV(){ if(cvP)return cvP; return cvP=new Promise(function(res,rej){var s=document.createElement('script');s.src='lib/opencv.js';
+ s.onload=function(){(async function(){var c=window.cv;if(c&&typeof c.then==='function')c=await c;else if(!c.Mat)await new Promise(function(r){c.onRuntimeInitialized=r});res(c)})().catch(rej)};
+ s.onerror=rej;document.head.appendChild(s)})}
+function paint(i){var b=$('b'+i);b.innerHTML=cards[i]?'<img src="'+cards[i].toDataURL('image/jpeg',.7)+'"><span class="ok">স্ক্যান হয়েছে</span>':ICON;
+ var r=cards[0]&&cards[1];$('jpg').disabled=$('pdf').disabled=!r}
+paint(0);paint(1);setTimeout(loadCV,300);
+function busy(on,m){$('busy').style.display=on?'grid':'none';$('bm').textContent=m||''}
+async function openCam(i){cur=i;$('sc').style.display='block';
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false});
+  $('v').srcObject=stream;await $('v').play()}catch(e){$('hint').textContent='ক্যামেরা চালু হয়নি। গ্যালারি থেকে ছবি নিন।'}}
+function closeCam(){if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;$('sc').style.display='none'}
+async function run(src,W,H,roi){closeCam();busy(true);await new Promise(function(r){setTimeout(r,60)});
+ try{var cv=await loadCV(),c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');x.drawImage(src,0,0,W,H);
+  var o=NID.processCard(cv,x.getImageData(0,0,W,H).data,W,H,roi),k=document.createElement('canvas');k.width=o.w;k.height=o.h;
+  k.getContext('2d').putImageData(new ImageData(o.data,o.w,o.h),0,0);cards[cur]=k;paint(cur);
+  if(!o.found)alert('কার্ডের চার কোণা পাওয়া যায়নি, ফ্রেম অনুযায়ী কাটা হয়েছে। ভালো আলোয়, সাদা/সমতল জায়গায় রেখে আবার চেষ্টা করুন।')}
+ catch(e){alert('স্ক্যান করা যায়নি: '+(e.message||e))}busy(false)}
+$('shot').onclick=function(){var v=$('v'),W=v.videoWidth,H=v.videoHeight;if(!W)return;
+ var vw=innerWidth,vh=innerHeight,s=Math.max(vw/W,vh/H),ox=(W*s-vw)/2,oy=(H*s-vh)/2,f=$('fr').getBoundingClientRect();
+ run(v,W,H,{x:(f.left+ox)/s,y:(f.top+oy)/s,w:f.width/s,h:f.height/s})};
+$('gal').onclick=function(){$('file').click()};
+$('file').onchange=async function(e){var f=e.target.files[0];e.target.value='';if(!f)return;
+ var bm=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,2400/Math.max(bm.width,bm.height)),W=Math.round(bm.width*k),H=Math.round(bm.height*k);
+ var w=W*.9,h=w*2.25/3.5;if(h>H*.9){h=H*.9;w=h*3.5/2.25}
+ run(bm,W,H,{x:(W-w)/2,y:(H-h)/2,w:w,h:h})};
+$('cx').onclick=closeCam;$('b0').onclick=function(){openCam(0)};$('b1').onclick=function(){openCam(1)};
+// A4 @300DPI: কার্ডের ঠিক মাপ 3.5×2.25", উপরে একটি ও নিচে একটি, হালকা কাটার বর্ডার
+function a4(){var c=document.createElement('canvas');c.width=2480;c.height=3508;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,2480,3508);
+ var X=(2480-1050)/2;[3508*.25-337.5,3508*.75-337.5].forEach(function(y,i){y=Math.round(y);x.drawImage(cards[i],X,y);
+  x.strokeStyle='#b8b8b8';x.lineWidth=2;x.strokeRect(X-1,y-1,1052,677)});return c}
+function b64(b){return new Promise(function(r){var f=new FileReader();f.onload=function(){r(String(f.result).split(',')[1])};f.readAsDataURL(b)})}
+async function share(blob,name,type){var fs=PL('Filesystem'),sh=PL('Share');
+ if(fs&&sh){var r=await fs.writeFile({path:name,data:await b64(blob),directory:'CACHE'});await sh.share({title:name,files:[r.uri]})}
+ else{var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click()}}
+async function make(kind){busy(true,'A4 পাতা তৈরি হচ্ছে');await new Promise(function(r){setTimeout(r,60)});
+ try{var c=a4(),t=Date.now(),blob;
+  if(kind==='jpg')blob=await new Promise(function(r){c.toBlob(r,'image/jpeg',.93)});
+  else{var d=new jspdf.jsPDF({unit:'mm',format:'a4',compress:true});d.addImage(c.toDataURL('image/jpeg',.93),'JPEG',0,0,210,297,undefined,'FAST');blob=d.output('blob')}
+  busy(false);await share(blob,'NID_A4_'+t+(kind==='jpg'?'.jpg':'.pdf'))}
+ catch(e){busy(false);if(!/cancel/i.test(e&&e.message||''))alert('তৈরি করা যায়নি: '+(e.message||e))}}
+$('jpg').onclick=function(){make('jpg')};$('pdf').onclick=function(){make('pdf')};
+$('fb').onclick=function(){var u='https://www.facebook.com/thetonoy/',b=PL('Browser');b?b.open({url:u}):window.open(u,'_blank')};
+</script></body></html>
